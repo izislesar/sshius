@@ -261,6 +261,21 @@ impl ConnectionHandle {
             .map_err(|_| ConnectionError::Closed)
     }
 
+    /// Non-blocking variant of [`Self::input`] for a synchronous UI thread.
+    ///
+    /// Returns [`ConnectionError::Backpressure`] when the bounded input channel
+    /// is full; the caller keeps the bytes and retries instead of dropping
+    /// them. The channel is bounded, so this can never grow without limit.
+    pub fn try_input(&self, bytes: Vec<u8>) -> Result<(), ConnectionError> {
+        use tokio::sync::mpsc::error::TrySendError;
+
+        match self.input.try_send(Command::Input(bytes)) {
+            Ok(()) => Ok(()),
+            Err(TrySendError::Full(_)) => Err(ConnectionError::Backpressure),
+            Err(TrySendError::Closed(_)) => Err(ConnectionError::Closed),
+        }
+    }
+
     /// Answers a pending first-use host-key prompt.
     pub fn trust_decision(&self, accept: bool) -> Result<(), ConnectionError> {
         self.command(Command::TrustDecision { accept })

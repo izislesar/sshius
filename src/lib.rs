@@ -14,6 +14,7 @@
 
 pub mod core;
 pub mod logging;
+pub mod sessions;
 pub mod ssh;
 pub mod storage;
 pub mod terminal;

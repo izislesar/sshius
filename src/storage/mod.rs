@@ -5,5 +5,7 @@
 
 pub mod paths;
 pub mod store;
+pub mod worker;
 
 pub use store::{Store, StoreError};
+pub use worker::{StorageWorker, StoreRequest, StoreResponse, WorkerError};
